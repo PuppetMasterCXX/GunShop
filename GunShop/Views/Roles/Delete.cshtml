@@ -1,0 +1,64 @@
+﻿@model GunShop.Models.Role
+
+@{
+    ViewData["Title"] = "Удаление роли";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Подтверждение удаления</h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Вы действительно хотите удалить роль "@Model.Name"?</p>
+
+                    @if (Model.Users != null && Model.Users.Any())
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Внимание! @Model.Users.Count() пользователь(ей) имеют эту роль.
+                            Роль не может быть удалена, пока есть пользователи с этой ролью.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-info-circle"></i> Это действие невозможно отменить!
+                        </div>
+                    }
+
+                    <dl class="row">
+                        <dt class="col-sm-4">Название</dt>
+                        <dd class="col-sm-8">@Model.Name</dd>
+
+                        <dt class="col-sm-4">Описание</dt>
+                        <dd class="col-sm-8">@Model.Description</dd>
+                    </dl>
+
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-grid gap-2">
+                            @if (Model.Users != null && Model.Users.Any())
+                            {
+                                <a asp-action="Index" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Назад
+                                </a>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Да, удалить
+                                </button>
+                                <a asp-action="Index" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Отмена
+                                </a>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

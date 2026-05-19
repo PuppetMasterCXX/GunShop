@@ -1,0 +1,73 @@
+﻿@model GunShop.Models.Order
+
+@{
+    ViewData["Title"] = "Удаление заказа";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Подтверждение удаления заказа</h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Вы действительно хотите удалить заказ №@Model.Id?</p>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle"></i> При удалении заказа товары будут возвращены на склад!
+                    </div>
+
+                    <dl class="row">
+                        <dt class="col-sm-3">Покупатель</dt>
+                        <dd class="col-sm-9">@Model.User?.Name</dd>
+
+                        <dt class="col-sm-3">Дата заказа</dt>
+                        <dd class="col-sm-9">@Model.OrderDate.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-3">Сумма</dt>
+                        <dd class="col-sm-9">@Model.TotalAmount.ToString("N0") ₽</dd>
+
+                        <dt class="col-sm-3">Статус</dt>
+                        <dd class="col-sm-9">@Model.Status</dd>
+                    </dl>
+
+                    <h5>Товары в заказе:</h5>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Товар</th>
+                                <th>Кол-во</th>
+                                <th>Цена</th>
+                                <th>Сумма</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>@item.Product?.Name</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.Price.ToString("N0") ₽</td>
+                                    <td>@((item.Price * item.Quantity).ToString("N0")) ₽</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Да, удалить заказ
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,100 @@
+﻿@model IEnumerable<GunShop.Models.Product>
+
+@{
+    ViewData["Title"] = "Витрина магазина";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="fas fa-store"></i> Витрина магазина</h1>
+            <p class="text-muted">Широкий выбор огнестрельного оружия и аксессуаров</p>
+        </div>
+        <div class="col-md-4">
+            <form method="get" class="d-flex">
+                <input type="text" name="searchString" class="form-control me-2" placeholder="Поиск товаров..." value="@ViewBag.SearchString" />
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (ViewBag.Categories != null && ((List<string>)ViewBag.Categories).Any())
+    {
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="btn-group flex-wrap">
+                    <a asp-action="Index" class="btn btn-outline-primary @(string.IsNullOrEmpty(ViewBag.CurrentCategory) ? "active" : "")">
+                        Все товары
+                    </a>
+                    @foreach (var cat in ViewBag.Categories)
+                    {
+                        <a asp-action="Index" asp-route-category="@cat" class="btn btn-outline-primary @(ViewBag.CurrentCategory == cat ? "active" : "")">
+                            @cat
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-gun fa-3x" style="color: #e74c3c"></i>
+                            </div>
+                            <h5 class="card-title">@item.Name</h5>
+                            <p class="card-text small">@(item.Description?.Length > 80 ? item.Description.Substring(0, 80) + "..." : item.Description)</p>
+                            <div class="mb-2">
+                                <span class="badge bg-info">@(item.Category ?? "Без категории")</span>
+                                <span class="badge bg-secondary">@(item.Caliber ?? "Не указан")</span>
+                            </div>
+                            <div class="product-price mb-2">@item.Price.ToString("N0") ₽</div>
+                            <div class="text-muted small">В наличии: @item.Stock шт.</div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-grid gap-2">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-info-circle"></i> Подробнее
+                                </a>
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.Id" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-primary btn-sm w-100" @(item.Stock <= 0 ? "disabled" : "")>
+                                        <i class="fas fa-shopping-cart"></i> @(item.Stock > 0 ? "В корзину" : "Нет в наличии")
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <h4>Товары не найдены</h4>
+                    <p>Попробуйте изменить параметры поиска</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>

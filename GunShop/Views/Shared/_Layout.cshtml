@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Оружейный магазин</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background-color: #0f0f1a !important;
+            border-bottom: 2px solid #c0392b;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: #c0392b !important;
+        }
+
+        .card {
+            background-color: #1a1a2e;
+            border: 1px solid #c0392b;
+            transition: transform 0.3s;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+            }
+
+        .btn-primary {
+            background-color: #c0392b;
+            border-color: #c0392b;
+        }
+
+            .btn-primary:hover {
+                background-color: #e74c3c;
+                border-color: #e74c3c;
+            }
+
+        .product-price {
+            color: #e74c3c;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        footer {
+            background-color: #0f0f1a;
+            margin-top: 50px;
+            padding: 20px 0;
+            border-top: 1px solid #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-gun"></i> Оружейный магазин
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home"></i> Главная
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-controller="Store" asp-action="Index">
+                                <i class="fas fa-store"></i> Витрина
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-controller="Cart" asp-action="Index">
+                                <i class="fas fa-shopping-cart"></i> Корзина
+                                <span id="cartCount" class="badge bg-danger rounded-pill ms-1" style="display: none;">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-controller="Orders" asp-action="Index">
+                                <i class="fas fa-truck"></i> Заказы
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-controller="Products" asp-action="Index">
+                                <i class="fas fa-gun"></i> Товары
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-controller="Users" asp-action="Index">
+                                <i class="fas fa-users"></i> Пользователи
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-controller="Admin" asp-action="Dashboard">
+                                <i class="fas fa-chalkboard-user"></i> Админ-панель
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container text-center">
+            &copy; 2024 - Оружейный магазин - Все права защищены
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- СКРИПТ ДЛЯ ОБНОВЛЕНИЯ СЧЕТЧИКА КОРЗИНЫ - ВСТАВЬТЕ ЭТОТ КОД -->
+    <script>
+        function updateCartCount() {
+            fetch('/Cart/GetCartCount')
+                .then(response => response.json())
+                .then(data => {
+                    var cartCountElement = document.getElementById('cartCount');
+                    if (cartCountElement) {
+                        if (data > 0) {
+                            cartCountElement.textContent = data;
+                            cartCountElement.style.display = 'inline-block';
+                        } else {
+                            cartCountElement.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(error => console.log('Ошибка обновления корзины:', error));
+        }
+
+        // Обновляем счетчик при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+        });
+    </script>
+    <!-- КОНЕЦ СКРИПТА -->
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

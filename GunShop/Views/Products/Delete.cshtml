@@ -1,0 +1,50 @@
+﻿@model GunShop.Models.Product
+
+@{
+    ViewData["Title"] = "Удаление товара";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Подтверждение удаления</h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Вы действительно хотите удалить следующий товар?</p>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle"></i> Это действие невозможно отменить!
+                    </div>
+
+                    <dl class="row">
+                        <dt class="col-sm-4">Название</dt>
+                        <dd class="col-sm-8">@Model.Name</dd>
+
+                        <dt class="col-sm-4">Категория</dt>
+                        <dd class="col-sm-8">@Model.Category</dd>
+
+                        <dt class="col-sm-4">Цена</dt>
+                        <dd class="col-sm-8">@Model.Price.ToString("N0") ₽</dd>
+
+                        <dt class="col-sm-4">Наличие</dt>
+                        <dd class="col-sm-8">@Model.Stock шт.</dd>
+                    </dl>
+
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Да, удалить
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

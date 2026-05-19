@@ -1,0 +1,84 @@
+﻿@model GunShop.Models.Order
+
+@{
+    ViewData["Title"] = "Редактирование заказа №" + Model.Id;
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="fas fa-edit"></i> Редактирование заказа №@Model.Id</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="UserId" />
+                        <input type="hidden" asp-for="OrderDate" />
+                        <input type="hidden" asp-for="TotalAmount" />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Status" class="form-label">Статус заказа</label>
+                                    <select asp-for="Status" class="form-select">
+                                        <option value="Новый">Новый</option>
+                                        <option value="Обработан">Обработан</option>
+                                        <option value="Доставляется">Доставляется</option>
+                                        <option value="Завершен">Завершен</option>
+                                        <option value="Отменен">Отменен</option>
+                                    </select>
+                                    <span asp-validation-for="Status" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Покупатель</label>
+                                    <input type="text" class="form-control" value="@(Model.User?.Name ?? "Не указан")" readonly disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ShippingAddress" class="form-label">Адрес доставки</label>
+                            <input asp-for="ShippingAddress" class="form-control" placeholder="Введите адрес доставки" />
+                            <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Note" class="form-label">Примечание</label>
+                            <textarea asp-for="Note" class="form-control" rows="3" placeholder="Примечание к заказу..."></textarea>
+                            <span asp-validation-for="Note" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Информация о заказе:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Дата создания: @Model.OrderDate.ToString("dd.MM.yyyy HH:mm")</li>
+                                <li>Общая сумма: @Model.TotalAmount.ToString("N0") ₽</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Сохранить изменения
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,158 @@
+﻿@model GunShop.Models.Cart
+
+@{
+    ViewData["Title"] = "Оформление заказа";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1><i class="fas fa-credit-card"></i> Оформление заказа</h1>
+            <hr />
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.CartItems != null && Model.CartItems.Any())
+    {
+        <form asp-action="ConfirmOrder" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row">
+                <div class="col-md-7">
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-user"></i> Данные получателя</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label text-white">ФИО получателя *</label>
+                                <input type="text" name="fullName" class="form-control" required placeholder="Иванов Иван Иванович" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-white">Адрес доставки *</label>
+                                <input type="text" name="shippingAddress" class="form-control" required placeholder="г. Москва, ул. Тверская, д. 1, кв. 1" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">Телефон *</label>
+                                        <input type="tel" name="phone" class="form-control" required placeholder="+7 (999) 123-45-67" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">Email *</label>
+                                        <input type="email" name="email" class="form-control" required placeholder="example@mail.com" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="fas fa-comment"></i> Дополнительная информация</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label text-white">Комментарий к заказу</label>
+                                <textarea name="note" class="form-control" rows="3" placeholder="Ваши пожелания..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-white">Способ оплаты *</label>
+                                <select name="paymentMethod" class="form-select" required>
+                                    <option value="card">💳 Банковская карта онлайн</option>
+                                    <option value="cash">💰 Наличными при получении</option>
+                                    <option value="sbp">📱 СБП (Система быстрых платежей)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Ваш заказ</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                @foreach (var item in Model.CartItems)
+                                {
+                                    var itemTotal = (item.Product?.Price ?? 0) * item.Quantity;
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>
+                                            <strong>@item.Product?.Name</strong>
+                                            <br />
+                                            <small class="text-muted">x @item.Quantity шт.</small>
+                                        </span>
+                                        <span class="product-price">@itemTotal.ToString("N0") ₽</span>
+                                    </div>
+                                }
+                            </div>
+
+                            <hr />
+
+                            @{
+                                decimal total = 0;
+                                foreach (var item in Model.CartItems)
+                                {
+                                    total += (item.Product?.Price ?? 0) * item.Quantity;
+                                }
+                            }
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <strong>Товары:</strong>
+                                <span>@total.ToString("N0") ₽</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between text-muted">
+                                <span>Доставка:</span>
+                                <span>Бесплатно</span>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between mb-3">
+                                <strong class="fs-5">Итого к оплате:</strong>
+                                <strong class="product-price fs-3">@total.ToString("N0") ₽</strong>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-check-circle"></i> Подтвердить заказ
+                            </button>
+
+                            <div class="text-center mt-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-lock"></i> Безопасная оплата
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center">
+            <i class="fas fa-shopping-cart fa-3x mb-3"></i>
+            <h4>Ваша корзина пуста</h4>
+            <p>Добавьте товары в корзину, чтобы оформить заказ</p>
+            <a asp-controller="Store" asp-action="Index" class="btn btn-primary mt-2">
+                <i class="fas fa-store"></i> Перейти к покупкам
+            </a>
+        </div>
+    }
+</div>

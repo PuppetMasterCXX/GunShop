@@ -1,0 +1,106 @@
+﻿@{
+    ViewData["Title"] = "Создание заказа";
+}
+
+<div class="container">
+    <h1><i class="fas fa-plus-circle"></i> Создание нового заказа</h1>
+    <hr />
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+        </div>
+    }
+
+    <form asp-action="Create" method="post">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-user"></i> Информация о клиенте</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Выберите пользователя</label>
+                            <select name="userId" class="form-select" required>
+                                <option value="">-- Выберите пользователя --</option>
+                                @foreach (var user in ViewBag.Users)
+                                {
+                                    <option value="@user.Value">@user.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-shopping-cart"></i> Товары в заказе</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="productsContainer">
+                            <div class="product-row mb-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <select name="productIds" class="form-select" required>
+                                            <option value="">-- Выберите товар --</option>
+                                            @foreach (var product in ViewBag.Products)
+                                            {
+                                                <option value="@product.Id">@product.Name - @product.Price.ToString("N0") ₽ (в наличии: @product.Stock)</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="number" name="quantities" class="form-control" placeholder="Количество" min="1" required />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" class="btn btn-danger remove-product">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" id="addProductBtn" class="btn btn-secondary mt-2">
+                            <i class="fas fa-plus"></i> Добавить товар
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-check"></i> Создать заказ
+            </button>
+            <a asp-action="Index" class="btn btn-secondary btn-lg">
+                <i class="fas fa-times"></i> Отмена
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('addProductBtn').addEventListener('click', function() {
+            var container = document.getElementById('productsContainer');
+            var newRow = document.querySelector('.product-row').cloneNode(true);
+            newRow.querySelectorAll('input, select').forEach(input => input.value = '');
+            container.appendChild(newRow);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-product')) {
+                var rows = document.querySelectorAll('.product-row');
+                if (rows.length > 1) {
+                    e.target.closest('.product-row').remove();
+                } else {
+                    alert('Должен быть хотя бы один товар!');
+                }
+            }
+        });
+    </script>
+}

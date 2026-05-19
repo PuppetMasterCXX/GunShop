@@ -1,0 +1,128 @@
+﻿@model GunShop.Models.Cart
+
+@{
+    ViewData["Title"] = "Корзина";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1><i class="fas fa-shopping-cart"></i> Корзина</h1>
+            <hr />
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.CartItems != null && Model.CartItems.Any())
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Цена</th>
+                                    <th>Количество</th>
+                                    <th>Сумма</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.CartItems)
+                                {
+                                    var total = (item.Product?.Price ?? 0) * item.Quantity;
+                                    <tr>
+                                        <td>
+                                            <strong>@item.Product?.Name</strong>
+                                            <br />
+                                            <small class="text-muted">@item.Product?.Category</small>
+                                        </td>
+                                        <td class="product-price">@(item.Product?.Price.ToString("N0") ?? "0") ₽</td>
+                                        <td>
+                                            <form asp-action="UpdateQuantity" method="post" class="d-inline">
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control" style="width: 80px; display: inline-block;" />
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-sync"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td class="product-price">@total.ToString("N0") ₽</td>
+                                        <td>
+                                            <form asp-action="RemoveFromCart" method="post">
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Итого:</strong></td>
+                                    <td colspan="2">
+                                        <strong class="product-price fs-4">
+                                            @{
+                                                var totalSum = Model.CartItems.Sum(i => (i.Product?.Price ?? 0) * i.Quantity);
+                                            }
+                                            @totalSum.ToString("N0") ₽
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Информация</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>В вашей корзине <strong>@Model.CartItems.Sum(i => i.Quantity)</strong> товаров</p>
+                        <p>Общая сумма: <strong class="product-price">@Model.CartItems.Sum(i => (i.Product?.Price ?? 0) * i.Quantity).ToString("N0") ₽</strong></p>
+                        <hr />
+                        <a asp-action="Checkout" class="btn btn-primary w-100">
+                            <i class="fas fa-credit-card"></i> Оформить заказ
+                        </a>
+                        <a asp-controller="Store" asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                            <i class="fas fa-store"></i> Продолжить покупки
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center">
+            <i class="fas fa-shopping-cart fa-4x mb-3"></i>
+            <h4>Ваша корзина пуста</h4>
+            <p>Добавьте товары в корзину, чтобы продолжить</p>
+            <a asp-controller="Store" asp-action="Index" class="btn btn-primary mt-2">
+                <i class="fas fa-store"></i> Перейти в магазин
+            </a>
+        </div>
+    }
+</div>

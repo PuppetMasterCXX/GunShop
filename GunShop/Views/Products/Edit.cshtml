@@ -1,0 +1,125 @@
+﻿@model GunShop.Models.Product
+
+@{
+    ViewData["Title"] = "Редактирование товара - " + Model.Name;
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="fas fa-edit"></i> Редактирование товара</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Name" class="form-label">Название</label>
+                                    <input asp-for="Name" class="form-control" />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Price" class="form-label">Цена</label>
+                                    <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Description" class="form-label">Описание</label>
+                            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Category" class="form-label">Категория</label>
+                                    <select asp-for="Category" class="form-select">
+                                        <option value="">-- Выберите категорию --</option>
+                                        <option value="Пистолеты">Пистолеты</option>
+                                        <option value="Автоматы">Автоматы</option>
+                                        <option value="Дробовики">Дробовики</option>
+                                        <option value="Винтовки">Винтовки</option>
+                                        <option value="Пневматика">Пневматика</option>
+                                        <option value="Аксессуары">Аксессуары</option>
+                                    </select>
+                                    <span asp-validation-for="Category" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Caliber" class="form-label">Калибр</label>
+                                    <input asp-for="Caliber" class="form-control" placeholder="Например: 9x19mm" />
+                                    <span asp-validation-for="Caliber" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Stock" class="form-label">Количество</label>
+                                    <input asp-for="Stock" class="form-control" type="number" />
+                                    <span asp-validation-for="Stock" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Country" class="form-label">Страна</label>
+                                    <select asp-for="Country" class="form-select">
+                                        <option value="">-- Выберите страну --</option>
+                                        <option value="Россия">Россия</option>
+                                        <option value="США">США</option>
+                                        <option value="Германия">Германия</option>
+                                        <option value="Австрия">Австрия</option>
+                                        <option value="Италия">Италия</option>
+                                        <option value="Чехия">Чехия</option>
+                                    </select>
+                                    <span asp-validation-for="Country" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Year" class="form-label">Год выпуска</label>
+                                    <input asp-for="Year" class="form-control" type="number" placeholder="Год выпуска" />
+                                    <span asp-validation-for="Year" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ImageUrl" class="form-label">URL изображения</label>
+                            <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" />
+                            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                            <small class="text-muted">Введите ссылку на изображение товара</small>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Сохранить изменения
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

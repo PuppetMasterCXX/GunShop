@@ -1,0 +1,101 @@
+﻿@model GunShop.Models.Product
+
+@{
+    ViewData["Title"] = Model?.Name ?? "Детали товара";
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Главная</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Store" asp-action="Index">Витрина</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@(Model?.Name ?? "Товар")</li>
+        </ol>
+    </nav>
+
+    @if (Model == null)
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i> Товар не найден
+        </div>
+        <a asp-controller="Store" asp-action="Index" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Вернуться в магазин
+        </a>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-5 mb-4">
+                <div class="card text-center p-4">
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid" style="max-height: 300px; object-fit: contain;" />
+                    }
+                    else
+                    {
+                        <i class="fas fa-gun fa-8x" style="color: #e74c3c"></i>
+                    }
+                </div>
+            </div>
+            <div class="col-md-7">
+                <h1 class="display-5 mb-3">@Model.Name</h1>
+                <div class="mb-3">
+                    <span class="badge bg-info me-2">@(Model.Category ?? "Без категории")</span>
+                    <span class="badge bg-secondary">@(Model.Caliber ?? "Не указан")</span>
+                </div>
+                <div class="product-price mb-3">@Model.Price.ToString("N0") ₽</div>
+
+                @if (Model.Stock > 0)
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> В наличии: @Model.Stock шт.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-danger">
+                        <i class="fas fa-times-circle"></i> Нет в наличии
+                    </div>
+                }
+
+                <h5>Характеристики:</h5>
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 150px"><strong>Страна:</strong></td>
+                        <td>@(Model.Country ?? "Не указана")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Год выпуска:</strong></td>
+                        <td>@(Model.Year?.ToString() ?? "Не указан")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Калибр:</strong></td>
+                        <td>@(Model.Caliber ?? "Не указан")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Категория:</strong></td>
+                        <td>@(Model.Category ?? "Не указана")</td>
+                    </tr>
+                </table>
+
+                <h5>Описание:</h5>
+                <p class="text-muted">@Model.Description</p>
+
+                <div class="mt-4">
+                    <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <div class="input-group mb-3" style="max-width: 250px;">
+                            <input type="number" name="quantity" value="1" min="1" max="@Model.Stock" class="form-control" />
+                            <button type="submit" class="btn btn-primary" @(Model.Stock <= 0 ? "disabled" : "")>
+                                <i class="fas fa-shopping-cart"></i> В корзину
+                            </button>
+                        </div>
+                    </form>
+                    <a asp-controller="Store" asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Назад к покупкам
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

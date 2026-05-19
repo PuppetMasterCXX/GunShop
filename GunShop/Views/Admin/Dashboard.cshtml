@@ -1,0 +1,189 @@
+﻿@{
+    ViewData["Title"] = "Админ-панель";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1><i class="fas fa-chalkboard-user"></i> Административная панель</h1>
+            <p class="text-muted">Управление магазином: товары, пользователи, заказы и настройки</p>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-number">@ViewBag.TotalUsers</div>
+                <div class="stat-label">Пользователей</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-gun"></i></div>
+                <div class="stat-number">@ViewBag.TotalProducts</div>
+                <div class="stat-label">Товаров</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-truck"></i></div>
+                <div class="stat-number">@ViewBag.TotalOrders</div>
+                <div class="stat-label">Заказов</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-ruble-sign"></i></div>
+                <div class="stat-number">@ViewBag.TotalRevenue.ToString("N0") ₽</div>
+                <div class="stat-label">Выручка</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Быстрые действия -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary">
+                    <h5 class="mb-0 text-white"><i class="fas fa-bolt"></i> Быстрые действия</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Products" asp-action="Create" class="btn btn-outline-primary">
+                            <i class="fas fa-plus"></i> Добавить товар
+                        </a>
+                        <a asp-controller="Users" asp-action="Create" class="btn btn-outline-info">
+                            <i class="fas fa-user-plus"></i> Добавить пользователя
+                        </a>
+                        <a asp-controller="Orders" asp-action="Create" class="btn btn-outline-success">
+                            <i class="fas fa-shopping-cart"></i> Создать заказ
+                        </a>
+                        <a asp-controller="Roles" asp-action="Create" class="btn btn-outline-warning">
+                            <i class="fas fa-tag"></i> Создать роль
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Товары с низким остатком -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0 text-dark"><i class="fas fa-exclamation-triangle"></i> Товары с низким остатком</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.LowStockProducts != null && ViewBag.LowStockProducts.Count > 0)
+                    {
+                        <div class="list-group list-group-flush bg-transparent">
+                            @foreach (var product in ViewBag.LowStockProducts)
+                            {
+                                <div class="list-group-item bg-transparent text-light d-flex justify-content-between align-items-center">
+                                    <span>@product.Name</span>
+                                    <span class="badge bg-danger">@product.Stock шт.</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-success"><i class="fas fa-check-circle"></i> Все товары в наличии</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Навигация по разделам -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-secondary">
+                    <h5 class="mb-0 text-white"><i class="fas fa-compass"></i> Навигация</h5>
+                </div>
+                <div class="card-body admin-sidebar p-0">
+                    <div class="nav flex-column">
+                        <a asp-controller="Products" asp-action="Index" class="nav-link text-light">
+                            <i class="fas fa-gun"></i> Управление товарами
+                        </a>
+                        <a asp-controller="Users" asp-action="Index" class="nav-link text-light">
+                            <i class="fas fa-users"></i> Управление пользователями
+                        </a>
+                        <a asp-controller="Orders" asp-action="Index" class="nav-link text-light">
+                            <i class="fas fa-truck"></i> Управление заказами
+                        </a>
+                        <a asp-controller="Roles" asp-action="Index" class="nav-link text-light">
+                            <i class="fas fa-tags"></i> Управление ролями
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние заказы -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info">
+                    <h5 class="mb-0 text-white"><i class="fas fa-clock"></i> Последние заказы</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>№ заказа</th>
+                                <th>Покупатель</th>
+                                <th>Дата</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.RecentOrders != null && ViewBag.RecentOrders.Count > 0)
+                            {
+                                @foreach (var order in ViewBag.RecentOrders)
+                                {
+                                    <tr>
+                                        <td>#@order.Id</td>
+                                        <td>@order.User?.Name</td>
+                                        <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td class="product-price">@order.TotalAmount.ToString("N0") ₽</td>
+                                        <td>
+                                            @{
+                                                var statusClass = order.Status switch
+                                                {
+                                                    "Новый" => "warning",
+                                                    "Обработан" => "info",
+                                                    "Доставляется" => "primary",
+                                                    "Завершен" => "success",
+                                                    "Отменен" => "danger",
+                                                    _ => "secondary"
+                                                };
+                                            }
+                                            <span class="badge bg-@statusClass">@order.Status</span>
+                                        </td>
+                                        <td>
+                                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-info">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center">Нет заказов</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

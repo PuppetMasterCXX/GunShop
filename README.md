@@ -1,5 +1,9 @@
 Для запуска 
 
+Запустить server.py
+
+Далее
+
 PowerShell
 
 cd C:\minio
